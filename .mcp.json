@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "autoflow": {
+      "command": "/opt/node22/bin/node",
+      "args": ["/home/user/muenchen-test/autoflow/mcp.js"],
+      "env": {
+        "AUTOFLOW_URL": "http://localhost:5678"
+      }
+    }
+  }
+}

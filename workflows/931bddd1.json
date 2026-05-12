@@ -1,0 +1,82 @@
+{
+  "id": "931bddd1",
+  "name": "Keyword-Monitor (Beispiel)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "trigger",
+      "type": "schedule",
+      "name": "Stündlich",
+      "parameters": {
+        "cron": "@hourly"
+      }
+    },
+    {
+      "id": "webhook",
+      "type": "webhook",
+      "name": "Webhook-Trigger",
+      "parameters": {
+        "path": "keyword-monitor"
+      }
+    },
+    {
+      "id": "fetch",
+      "type": "httpRequest",
+      "name": "URL abrufen",
+      "parameters": {
+        "url": "https://www.tagesschau.de/api2/homepage/",
+        "method": "GET"
+      }
+    },
+    {
+      "id": "search",
+      "type": "code",
+      "name": "Keywords suchen",
+      "parameters": {
+        "code": "const keywords=[\"KI\",\"Automatisierung\",\"künstliche Intelligenz\",\"ChatGPT\",\"Claude\"];\nreturn items.map(item=>{\n  const content=JSON.stringify(item.json).toLowerCase();\n  const found=keywords.filter(kw=>content.includes(kw.toLowerCase()));\n  return {json:{...item.json,keywordsFound:found,hasMatches:found.length>0}};\n});"
+      }
+    },
+    {
+      "id": "ifMatch",
+      "type": "if",
+      "name": "Treffer?",
+      "parameters": {
+        "left": "{{ $json.hasMatches }}",
+        "right": "true",
+        "operator": "equals"
+      }
+    },
+    {
+      "id": "notify",
+      "type": "emailSend",
+      "name": "E-Mail senden",
+      "parameters": {
+        "to": "admin@local.host",
+        "subject": "Keyword-Treffer auf tagesschau.de",
+        "body": "Gefunden: {{ $json.keywordsFound }}"
+      }
+    }
+  ],
+  "connections": {
+    "trigger": [
+      "fetch"
+    ],
+    "webhook": [
+      "fetch"
+    ],
+    "fetch": [
+      "search"
+    ],
+    "search": [
+      "ifMatch"
+    ],
+    "ifMatch": {
+      "true": [
+        "notify"
+      ],
+      "false": []
+    }
+  },
+  "createdAt": "2026-05-12T15:21:26.616Z",
+  "updatedAt": "2026-05-12T15:21:26.616Z"
+}
