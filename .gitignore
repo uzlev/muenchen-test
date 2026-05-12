@@ -1,0 +1,9 @@
+.env
+.n8n/
+logs/
+backups/
+local-data/store.db
+mcp-server/dist/
+mcp-server/node_modules/
+node_modules/
+*.pid
